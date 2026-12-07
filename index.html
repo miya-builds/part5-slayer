@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part5 Slayer — Grammar Trap Detector for TOEIC Part 5</title>
+<meta name="description" content="A Grammar Trap Detector for TOEIC Part 5: it names the grammar trap behind each wrong answer, explains in Japanese why that option tempts you, and drills each trap until it is defeated.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">P5</div>
+    <div>
+      <h1>Part5 Slayer</h1>
+      <p class="tagline">Grammar Trap Detector for TOEIC&reg; Part 5</p>
+    </div>
+  </div>
+  <div class="top-stats">
+    <div class="stat"><span id="statAnswered">0</span><label>answered</label></div>
+    <div class="stat"><span id="statAccuracy">–</span><label>accuracy</label></div>
+    <div class="stat"><span id="statStreak">0</span><label>day streak</label></div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="hero card">
+      <h2>Don't just correct your mistakes. Defeat them.</h2>
+      <p>Most trainers tell you <em>that</em> you were wrong. Part5 Slayer detects the
+         <strong>grammar traps</strong> Japanese learners keep falling into — <em>by vs. until</em>,
+         <em>despite vs. although</em> and more — names the trap behind each wrong answer, and
+         explains in Japanese <strong>why that option tempted you</strong>. It tracks your traps,
+         not just your topics, and drills each one until it is defeated.</p>
+      <p class="goal-note">Built for Japanese learners aiming at TOEIC 600+. Explanations are bilingual (English + 日本語).</p>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="practice">
+        <h3>Practice</h3>
+        <p>Untimed. Instant bilingual explanation after every question — plus trap feedback naming the trap behind each miss.</p>
+        <span class="mode-meta">Endless · adaptive</span>
+      </button>
+      <button class="mode-card" data-mode="test">
+        <h3>Test Mode</h3>
+        <p>10 questions at real Part 5 pace — 20 seconds each, no second chances.</p>
+        <span class="mode-meta">10 questions · timed</span>
+      </button>
+      <button class="mode-card" data-mode="drill">
+        <h3>Trap Drill</h3>
+        <p>Only the traps that keep catching you, served back to back.</p>
+        <span class="mode-meta">Targeted · adaptive</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>Grammar Trap Profile</h3>
+      <p class="hint">Every wrong answer is traced to the trap that caused it. Fall once and a trap is
+         <em>Suspected</em>; fall twice and it is an <em>Active Trap</em>; answer its questions cleanly
+         three times in a row and it is <em>Provisionally Defeated</em>.</p>
+      <div id="missionBanner" class="mission-banner"></div>
+      <div id="trapProfile"></div>
+      <p class="hint" id="trapNote"></p>
+      <button id="sampleBtn" class="ghost hidden">Load sample profile</button>
+    </div>
+
+    <div class="card">
+      <h3>Your weak-pattern radar</h3>
+      <p class="hint">Accuracy by category, from every question you have ever answered in this browser. The Trap Profile above is the primary view; this is the topic-level backup.</p>
+      <div id="radar"></div>
+      <div class="row-between">
+        <p class="hint" id="radarNote"></p>
+        <button id="resetBtn" class="ghost">Reset progress</button>
+      </div>
+    </div>
+
+    <div class="card about">
+      <h3>How the AI works</h3>
+      <p>Three cooperating pieces: (1) a <strong>generative question engine</strong> — grammar-rule
+         templates with slot filling create fresh, verified questions and rule-matched bilingual
+         explanations, so nothing is ever hallucinated; (2) a <strong>misconception model</strong> —
+         every distractor is tagged with the trap that makes it tempting, so the app records
+         <em>which trap you fell into</em> and separates a one-off guess (1 fall —
+         <em>Suspected</em>) from a confirmed misconception (2+ falls — <em>Active</em>);
+         (3) an <strong>adaptive scheduler</strong> that serves your weakest traps and categories
+         more often. This demo runs 100% locally — no LLM calls, no API key; an LLM generator can
+         later plug in behind the engine interface without touching the learner model.</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-head">
+      <button id="quitBtn" class="ghost">← Quit</button>
+      <div class="progress-wrap"><div id="progressBar"></div></div>
+      <div id="timer" class="timer" title="Part 5 pace: ~20 seconds per question">0:00</div>
+    </div>
+
+    <div class="card question-card">
+      <div class="q-meta">
+        <span id="qCategory" class="chip"></span>
+        <span id="qTrap" class="chip trap-chip"></span>
+        <span id="qCount" class="q-count"></span>
+      </div>
+      <p id="qSentence" class="q-sentence"></p>
+      <div id="qOptions" class="options"></div>
+      <div id="feedback" class="feedback hidden">
+        <p id="feedbackTitle"></p>
+        <p id="whyEn"></p>
+        <p id="whyJa" class="why-ja"></p>
+        <div id="trapBox" class="trap-box hidden">
+          <p id="trapTitle"></p>
+          <p id="trapLureJa"></p>
+          <p id="trapLureEn"></p>
+        </div>
+        <div class="row feedback-actions">
+          <button id="nextBtn" class="primary">Next question →</button>
+          <button id="rematchBtn" class="ghost hidden">Rematch this trap →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="screen-results" class="screen">
+    <div class="card results-card">
+      <h2 id="resultTitle">Session complete</h2>
+      <div class="big-score"><span id="resultScore">0/10</span><span id="resultPct"></span></div>
+      <p id="resultMessage"></p>
+      <h3>Category breakdown</h3>
+      <div id="resultBreakdown"></div>
+      <h3>Trap report</h3>
+      <div id="resultTraps"></div>
+      <p class="hint" id="resultAdvice"></p>
+      <div class="row">
+        <button id="againBtn" class="primary">Train again</button>
+        <button id="homeBtn" class="ghost">Back to home</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Part5 Slayer — a SLAY HACKS 2026 prototype. Runs fully offline in your browser.
+     TOEIC is a registered trademark of ETS; this project is not affiliated with ETS.</p>
+</footer>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
